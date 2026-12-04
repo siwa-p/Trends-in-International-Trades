@@ -100,9 +100,9 @@ def main():
         os.getenv("MINIO_ACCESS_KEY"),
         os.getenv("MINIO_SECRET_KEY"),
         )
-    # for data_type in ["hs", "statehs", "porths"]:
-    #     ingest_all_data(minio_client, data_type)
-    ingest_all_data(minio_client, "porths")
+    for data_type in ["hs", "statehs", "porths"]:
+        ingest_all_data(minio_client, data_type)
+    # ingest_all_data(minio_client, "porths")
     logger.info("Data uploaded to Minio")
 
 
