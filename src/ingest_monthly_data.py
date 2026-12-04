@@ -5,7 +5,7 @@ import requests
 from dotenv import load_dotenv
 
 from utils.logger_config import logger
-from utils.utilities import get_minio_client, upload_csv, upload_parquet
+from utils.utilities import get_minio_client, upload_parquet
 
 load_dotenv()
 API_KEY = os.getenv("CENSUS_API_KEY")
@@ -34,7 +34,7 @@ def get_monthly_port_data(year, month, trade_type, data_type):
         monthly_dataframe = pd.DataFrame()
         commodity_param = "E_COMMODITY" if trade_type == "export" else "I_COMMODITY"
         get_columns = DATA_TYPE_COLUMNS[data_type][trade_type]
-        for commodity in ["1*", "2*", "3*", "4*", "5*", "6*", "7*", "8*", "9*"]:
+        for commodity in ["0*", "1*", "2*", "3*", "4*", "5*", "6*", "7*", "8*", "9*"]:
             params = {
                 "YEAR": str(year),
                 "MONTH": str(month).zfill(2),
@@ -69,7 +69,7 @@ def get_monthly_port_data(year, month, trade_type, data_type):
 
 
 def ingest_all_data(minio_client, data_type):
-    trade_types = ["export"]
+    trade_types = ["export", "import"]
     for trade_type in trade_types:
         for year in range(2020, 2026):
             annual_data = pd.DataFrame()
@@ -83,7 +83,7 @@ def ingest_all_data(minio_client, data_type):
                     )
             if annual_data.empty:
                 logger.warning(f"No data for the year {year}")
-                return
+                continue
             logger.info(f"Data for {year} ingested successfully")
             upload_parquet(
                 minio_client,

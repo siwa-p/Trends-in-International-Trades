@@ -93,9 +93,9 @@ def run_dbt_staging():
 
 @flow(name="trade_data")
 def main_flow():
-    # run_annual_wits()
-    # run_monthly_data()
-    # run_tariff_cleanup()
+    run_annual_wits()
+    run_monthly_data()
+    run_tariff_cleanup()
     run_dbt_raw()
     run_dbt_staging()
 

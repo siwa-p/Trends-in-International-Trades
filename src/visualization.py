@@ -163,6 +163,7 @@ with st.sidebar:
         vol_type = st.selectbox("Type", ["import", "export"], key="vol_type")
     with st.expander("Commodity Tariffs"):
         selected = st.selectbox("Commodity", list(import_dict.keys()), index=1)
+        tariff_country = st.text_input("Country", "CHINA", key="tariff_country")
 
 st.subheader("Annual aggregate import/export")
 try:
@@ -239,35 +240,28 @@ fig.update_coloraxes(colorbar_tickvals=tickvals, colorbar_ticktext=ticktext, col
 fig.update_layout(geo=dict(showframe=False, showcoastlines=True))
 st.plotly_chart(fig)
 
-st.subheader("Import vs Tariff trend by Commodity from China")
+st.subheader("Import vs Tariff trend by Commodity and Country")
 code = import_dict[selected]
-trade_query = f"""
-    SELECT IMPORT_YEAR, IMPORT_MONTH, SUM(GEN_VAL_MO) AS TOTAL_VAL_MO
-    FROM nessie.staged.staged_import_hs
-    WHERE CTY_NAME='CHINA' AND I_COMMODITY='{code}' AND DIST_NAME != 'TOTAL FOR ALL DISTRICTS'
-    GROUP BY IMPORT_YEAR, IMPORT_MONTH
-    ORDER BY IMPORT_YEAR, IMPORT_MONTH
+impact_query = f"""
+    SELECT trade_date, trade_value, effective_rate
+    FROM nessie.marts.mart_tariff_trade_impact
+    WHERE trade_type='import' AND hts6='{code}' AND cty_name='{tariff_country.upper()}'
+    ORDER BY trade_date
 """
-trade_df = query_table(dremio_conn, trade_query)
-trade_df["date"] = pd.to_datetime(trade_df["IMPORT_YEAR"].astype(str) + "-" + trade_df["IMPORT_MONTH"].astype(str).str.zfill(2) + "-01")
-tariff_query = f"""
-    SELECT date_tariff, base_mfn_rate, effective_ad_val_rate
-    FROM nessie.staged.staged_tariff_timeline
-    WHERE hts6='{code}'
-    ORDER BY date_tariff
-"""
-tariff_df = query_table(dremio_conn, tariff_query)
-tariff_df["date_tariff"] = pd.to_datetime(tariff_df["date_tariff"])
-tariff_df = tariff_df[tariff_df["date_tariff"] >= trade_df["date"].min()]
-tariff_df["percent_ad_val_rate"] = tariff_df["effective_ad_val_rate"] * 100
-fig, ax1 = plt.subplots(figsize=(12, 6))
-sns.lineplot(x=trade_df["date"], y=trade_df["TOTAL_VAL_MO"]/1000000, marker="o", ax=ax1, label="Import Value", color="blue")
-ax1.set_ylabel("Import Value (Million USD)")
-ax1.set_xlabel("Date")
-ax2 = ax1.twinx()
-sns.lineplot(x=tariff_df["date_tariff"], y=tariff_df["percent_ad_val_rate"], marker="o", ax=ax2, label="Tariff Rate", color="red")
-ax2.set_ylabel("Tariff Rate (%)")
-ax2.set_ylim(0, max(tariff_df["percent_ad_val_rate"].max(), 2))
-fig.suptitle(f"Monthly Import Value and Tariff Rate for {selected.title()}")
-fig.tight_layout()
-st.pyplot(fig)
+impact_df = query_table(dremio_conn, impact_query)
+if impact_df.empty:
+    st.warning(f"No import/tariff data found for {tariff_country} and {selected}.")
+else:
+    impact_df["trade_date"] = pd.to_datetime(impact_df["trade_date"])
+    impact_df["percent_ad_val_rate"] = impact_df["effective_rate"].astype(float) * 100
+    fig, ax1 = plt.subplots(figsize=(12, 6))
+    sns.lineplot(x=impact_df["trade_date"], y=impact_df["trade_value"].astype(float) / 1e6, marker="o", ax=ax1, label="Import Value", color="blue")
+    ax1.set_ylabel("Import Value (Million USD)")
+    ax1.set_xlabel("Date")
+    ax2 = ax1.twinx()
+    sns.lineplot(x=impact_df["trade_date"], y=impact_df["percent_ad_val_rate"], marker="o", ax=ax2, label="Tariff Rate", color="red")
+    ax2.set_ylabel("Tariff Rate (%)")
+    ax2.set_ylim(0, max(impact_df["percent_ad_val_rate"].max(), 2))
+    fig.suptitle(f"Monthly Import Value and Tariff Rate: {selected.title()} from {tariff_country.title()}")
+    fig.tight_layout()
+    st.pyplot(fig)
