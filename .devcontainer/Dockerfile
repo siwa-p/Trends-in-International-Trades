@@ -1,13 +1,13 @@
-FROM mcr.microsoft.com/vscode/devcontainers/python:3.12-bullseye
+FROM mcr.microsoft.com/vscode/devcontainers/python:3.12-bookworm
 
 USER root
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends git curl openjdk-11-jdk && \
+    apt-get install -y --no-install-recommends git curl openjdk-17-jdk && \
     apt-get clean -y && rm -rf /var/lib/apt/lists/*
 
 
 # Set JAVA_HOME so PySpark can find Java
-ENV JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
+ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
 ENV PATH="${JAVA_HOME}/bin:${PATH}"
 
 RUN pip install --upgrade pip

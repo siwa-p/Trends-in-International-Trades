@@ -3,8 +3,8 @@ dbt_trade:
   outputs:
     dev:
       type: dremio
-      user: admin
-      password: password-9
+      user: prahlad
+      password: Darbesha9
       software_host: dremio
       port: 9047
       object_storage_source: nessie

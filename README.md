@@ -20,9 +20,11 @@ The end product is a dashboard for analytics and a flexible API for stakeholders
     - District Level
 - **World Integrated Trade Solution Rest (WITS) API**
   - [API Documentation](https://wits.worldbank.org/witsapiintro.aspx?lang=en#Trade)
-  - United Nations Conference on Trade and Development (UNCTAD) Trade Analysis Information System (Trains) data : Extensive tariff information 
   - Trade Stats - Trade : COUNTRY AND PRODUCT level annual aggregate data
   - Trade Stats - Tariff data: COUNTRY AND PRODUCT level aggregate  tariff (%)
+- **The Budget Lab at Yale - Tariff Rate Tracker**
+  - [GitHub repository](https://github.com/Budget-Lab-Yale/tariff-rate-tracker)
+  - Daily, revision-interval HTS10 x country effective U.S. tariff rate panel (Section 232/301/122/201/338, IEEPA), updated continuously by Yale's Budget Lab
 
 ### Project Objectives
 

@@ -123,7 +123,7 @@ def get_data_for_a_query(query_dict, dataset_id, year):
             if aggregate_data.empty
             else pd.concat([aggregate_data, series_observation], ignore_index=True)
         )
-        logger.info(f"Data for product {query['PRODUCTCODE']} appended successfully")
+        logger.info(f"Data for product {query_dict['PRODUCTCODE']} appended successfully")
         return aggregate_data
     except Exception as e:
         logger.info(f"Error fetching data for path: {path}, error: {e}")
